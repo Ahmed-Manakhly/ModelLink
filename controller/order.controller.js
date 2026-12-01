@@ -604,9 +604,7 @@ exports.confirmOrder = asyncErrorCatching(async (req, res, next) => {
         return next(new createError(400, "Order must be paid before delivery can be confirmed."));
     }
 
-    const currentOrder = await prisma.order.findUnique({ where: { id: order.id } });
-
-    if (currentOrder.status === 'DELIVERED') {
+    if (order.status === 'DELIVERED') {
         return next(new createError(400, "Order is already marked as delivered/completed."));
     }
 

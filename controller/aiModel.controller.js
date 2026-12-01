@@ -10,6 +10,7 @@ const { publicUserFields } = require('../utils/ApiFeaturesHelpersForUsers');
 const { generateModelOptions } = require('../utils/ApiFeaturesHelpersForAiModels');
 const ApiFeatures = require('../utils/ApiFeatures');
 const logger = require('../utils/logger');
+const cache = require('../utils/cache');
 const { createAndEmitNotification } = require('../utils/createAndEmitNotification');
 const { encrypt, decrypt } = require('../utils/crypto');
 const { versionHasPaidOrders, getPaidOrderFlagsByVersionIds } = require('../utils/versionOrderLock');
@@ -304,6 +305,7 @@ exports.createAiModel = asyncErrorCatching(async (req, res, next) => {
         unRead: true,
     }, req.app.get('io'));
 
+    cache.delByPrefix('models:');
     logger.info('Successfully created AI Model and its primary version', { modelId: newAIModel.id, developerId: req.user.id, requestId: req.id });
     res.status(201).json({
         status: "success",
@@ -329,6 +331,14 @@ exports.getAllAiModels = asyncErrorCatching(async (req, res, next) => {
                 isAdmin = true;
             }
         } catch (e) {}
+    }
+
+    const cacheKey = !isAdmin ? `models:list:${JSON.stringify(req.query)}` : null;
+    if (cacheKey) {
+        const cached = cache.get(cacheKey);
+        if (cached) {
+            return res.status(200).json(cached);
+        }
     }
 
     const filterQuery = normalizeModelFilterQuery(req.query);
@@ -430,11 +440,16 @@ exports.getAllAiModels = asyncErrorCatching(async (req, res, next) => {
         userId: req.user ? req.user.id : 'anonymous'
     });
 
-    return res.status(200).json({
+    const payload = {
         status: "success",
         pagination,
         data: { models }
-    });
+    };
+    if (cacheKey) {
+        cache.set(cacheKey, payload);
+    }
+
+    return res.status(200).json(payload);
 });
 
 exports.getUserAiModels = asyncErrorCatching(async (req, res, next) => {
@@ -453,6 +468,14 @@ exports.getUserAiModels = asyncErrorCatching(async (req, res, next) => {
                 hasAccessToDrafts = true;
             }
         } catch (e) {}
+    }
+
+    const cacheKey = !hasAccessToDrafts ? `models:byUser:${req.params.id}:${JSON.stringify(req.query)}` : null;
+    if (cacheKey) {
+        const cached = cache.get(cacheKey);
+        if (cached) {
+            return res.status(200).json(cached);
+        }
     }
 
     const filterQuery = normalizeModelFilterQuery(req.query);
@@ -553,13 +576,22 @@ exports.getAiModel = asyncErrorCatching(async (req, res, next) => {
         mirrorIndicationsOnVersions(existingAiModel.versions);
         const versionIds = existingAiModel.versions.map((v) => v.id);
         const paidFlags = await getPaidOrderFlagsByVersionIds(versionIds);
-        for (const version of existingAiModel.versions) {
-            const assets = await prisma.modelAsset.findMany({ where: { versionId: version.id } });
-            version.assets = assets.map((asset) => ({
+        const allAssets = await prisma.modelAsset.findMany({
+            where: { versionId: { in: versionIds } },
+        });
+        const assetsByVersionId = new Map();
+        for (const asset of allAssets) {
+            if (!assetsByVersionId.has(asset.versionId)) {
+                assetsByVersionId.set(asset.versionId, []);
+            }
+            assetsByVersionId.get(asset.versionId).push({
                 id: asset.id,
                 type: asset.type,
                 decryptedValue: decrypt(asset.encryptedValue),
-            }));
+            });
+        }
+        for (const version of existingAiModel.versions) {
+            version.assets = assetsByVersionId.get(version.id) || [];
             version.hasPaidOrders = paidFlags.get(version.id) === true;
         }
     } else {
@@ -626,6 +658,7 @@ exports.deleteAiModel = asyncErrorCatching(async (req, res, next) => {
         unRead: true,
     }, req.app.get('io'));
 
+    cache.delByPrefix('models:');
     logger.info('Successfully archived/soft-deleted AI Model', { modelId, requestId: req.id });
     res.status(204).json({
         status: "success",
@@ -866,6 +899,7 @@ exports.updateAiModel = asyncErrorCatching(async (req, res, next) => {
         unRead: true,
     }, req.app.get('io'));
 
+    cache.delByPrefix('models:');
     logger.info('Successfully updated AI Model and its primary version details', { modelId, requestId: req.id });
     res.status(200).json({
         status: 'success',
@@ -894,6 +928,11 @@ exports.getTags = asyncErrorCatching(async (req, res, next) => {
 });
 
 exports.getFilters = asyncErrorCatching(async (req, res, next) => {
+    const cached = cache.get('models:filters');
+    if (cached) {
+        return res.status(200).json(cached);
+    }
+
     const { data: categories } = await runCategoryQuery({ subcategoriesOnly: 'true', limit: 500 });
     const { data: modalities } = await runModalityQuery({ limit: 500 });
     const { data: bodyParts } = await runBodyPartQuery({ limit: 500 });
@@ -918,7 +957,7 @@ exports.getFilters = asyncErrorCatching(async (req, res, next) => {
     });
     const metrics = Array.from(new Set(metricsRec.map(m => m.metric))).filter(Boolean).slice(0, 50);
 
-    res.status(200).json({
+    const payload = {
         status: 'success',
         data: {
             categories,
@@ -928,7 +967,10 @@ exports.getFilters = asyncErrorCatching(async (req, res, next) => {
             features,
             metrics
         }
-    });
+    };
+    cache.set('models:filters', payload);
+
+    res.status(200).json(payload);
 });
 
 exports.bulkUpdateAiModels = asyncErrorCatching(async (req, res, next) => {
@@ -967,6 +1009,8 @@ exports.bulkUpdateAiModels = asyncErrorCatching(async (req, res, next) => {
         where: { id: { in: parsedIds } },
         data,
     });
+
+    cache.delByPrefix('models:');
 
     logger.info({
         event: 'bulkUpdateAiModels',

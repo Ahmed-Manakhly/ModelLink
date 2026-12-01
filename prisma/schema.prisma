@@ -148,6 +148,9 @@ model User {
   notificationsSent                           Notification[] @relation("NotificationSender")
 
   @@index([email])
+  @@index([role])
+  @@index([deletedAt])
+  @@index([isActive, deletedAt])
 }
 
 model EmailToken {
@@ -228,6 +231,8 @@ model AiModel {
   @@index([title])
   @@index([category])
   @@index([categoryId])
+  @@index([status, deletedAt, createdAt])
+  @@index([featured, status])
 }
 
 model AiModelVersion {
@@ -437,6 +442,7 @@ model Dispute {
   openedBy   User  @relation("OpenedDisputes", fields: [openedById], references: [id], onDelete: Cascade)
 
   @@index([status])
+  @@index([openedById])
 }
 
 // ==========================================
@@ -467,6 +473,7 @@ model ConversationParticipant {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([conversationId, userId])
+  @@index([userId])
 }
 
 model Message {

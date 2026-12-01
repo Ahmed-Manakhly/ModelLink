@@ -2,6 +2,7 @@ const createError = require("../utils/createError");
 const asyncErrorCatching = require("../utils/asyncErrorCatching");
 const prisma = require("../prisma/prisma");
 const logger = require("../utils/logger");
+const cache = require("../utils/cache");
 const { uploadingFiles } = require("../utils/fileUploader");
 const { getFile, parseJSONField } = require("../utils/helpers");
 const { runTaxonomyQuery } = require("../utils/taxonomyQuery");
@@ -21,12 +22,19 @@ const { generateBodyPartOptions } = require("../utils/ApiFeaturesHelpersForBodyP
 exports.uploadCategoryIcon = uploadingFiles("assets", [{ name: "icon", maxCount: 1 }]);
 
 exports.getAllCategories = asyncErrorCatching(async (req, res, next) => {
+    const cacheKey = `taxonomy:categories:${JSON.stringify(req.query)}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+        return res.status(200).json(cached);
+    }
     const { data: categories, pagination } = await runTaxonomyQuery(
         prisma.category,
         req.query,
         ({ includeChildren }) => generateCategoryOptions({ includeChildren })
     );
-    res.status(200).json({ status: "success", pagination, data: { categories } });
+    const payload = { status: "success", pagination, data: { categories } };
+    cache.set(cacheKey, payload);
+    res.status(200).json(payload);
 });
 
 exports.getCategoriesManage = asyncErrorCatching(async (req, res) => {
@@ -97,6 +105,7 @@ exports.createCategory = asyncErrorCatching(async (req, res, next) => {
     }
 
     const category = await prisma.category.create({ data });
+    cache.delByPrefix("taxonomy:");
     logger.info("Category created", { categoryId: category.id, name, slug, parentId: data.parentId ?? null });
     res.status(201).json({ status: "success", data: { category } });
 });
@@ -134,6 +143,7 @@ exports.updateCategory = asyncErrorCatching(async (req, res, next) => {
     }
 
     const category = await prisma.category.update({ where: { id }, data });
+    cache.delByPrefix("taxonomy:");
     logger.info("Category updated", { categoryId: id });
     res.status(200).json({ status: "success", data: { category } });
 });
@@ -145,17 +155,25 @@ exports.deleteCategory = asyncErrorCatching(async (req, res, next) => {
         reassignModelsTo: body.reassignModelsTo,
         reassignChildrenTo: body.reassignChildrenTo,
     });
+    cache.delByPrefix("taxonomy:");
     logger.info("Category deleted", { categoryId: id });
     res.status(204).json({ status: "success", data: null });
 });
 
 exports.getAllModalities = asyncErrorCatching(async (req, res, next) => {
+    const cacheKey = `taxonomy:modalities:${JSON.stringify(req.query)}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+        return res.status(200).json(cached);
+    }
     const { data: modalities, pagination } = await runTaxonomyQuery(
         prisma.modality,
         req.query,
         generateModalityOptions
     );
-    res.status(200).json({ status: "success", pagination, data: { modalities } });
+    const payload = { status: "success", pagination, data: { modalities } };
+    cache.set(cacheKey, payload);
+    res.status(200).json(payload);
 });
 
 exports.getModalitiesManage = asyncErrorCatching(async (req, res) => {
@@ -187,6 +205,7 @@ exports.createModality = asyncErrorCatching(async (req, res, next) => {
         return next(new createError(400, "Modality name and slug are required"));
     }
     const modality = await prisma.modality.create({ data: { name, slug } });
+    cache.delByPrefix("taxonomy:");
     logger.info("Modality created", { modalityId: modality.id, name, slug });
     res.status(201).json({ status: "success", data: { modality } });
 });
@@ -196,6 +215,7 @@ exports.updateModality = asyncErrorCatching(async (req, res, next) => {
     const body = parseJSONField(req.body.data) || req.body;
     const { name, slug } = body;
     const modality = await prisma.modality.update({ where: { id }, data: { name, slug } });
+    cache.delByPrefix("taxonomy:");
     logger.info("Modality updated", { modalityId: id });
     res.status(200).json({ status: "success", data: { modality } });
 });
@@ -203,6 +223,7 @@ exports.updateModality = asyncErrorCatching(async (req, res, next) => {
 exports.deleteModality = asyncErrorCatching(async (req, res, next) => {
     const id = parseInt(req.params.id, 10);
     await safeDeleteModality(id, { reassignVersionsTo: req.body?.reassignVersionsTo });
+    cache.delByPrefix("taxonomy:");
     logger.info("Modality deleted", { modalityId: id });
     res.status(204).json({ status: "success", data: null });
 });
@@ -230,12 +251,19 @@ exports.getBodyPartImpact = asyncErrorCatching(async (req, res) => {
 });
 
 exports.getAllBodyParts = asyncErrorCatching(async (req, res, next) => {
+    const cacheKey = `taxonomy:bodyParts:${JSON.stringify(req.query)}`;
+    const cached = cache.get(cacheKey);
+    if (cached) {
+        return res.status(200).json(cached);
+    }
     const { data: bodyParts, pagination } = await runTaxonomyQuery(
         prisma.bodyPart,
         req.query,
         generateBodyPartOptions
     );
-    res.status(200).json({ status: "success", pagination, data: { bodyParts } });
+    const payload = { status: "success", pagination, data: { bodyParts } };
+    cache.set(cacheKey, payload);
+    res.status(200).json(payload);
 });
 
 exports.createBodyPart = asyncErrorCatching(async (req, res, next) => {
@@ -245,6 +273,7 @@ exports.createBodyPart = asyncErrorCatching(async (req, res, next) => {
         return next(new createError(400, "Body part name and slug are required"));
     }
     const bodyPart = await prisma.bodyPart.create({ data: { name, slug } });
+    cache.delByPrefix("taxonomy:");
     logger.info("Body part created", { bodyPartId: bodyPart.id, name, slug });
     res.status(201).json({ status: "success", data: { bodyPart } });
 });
@@ -254,6 +283,7 @@ exports.updateBodyPart = asyncErrorCatching(async (req, res, next) => {
     const body = parseJSONField(req.body.data) || req.body;
     const { name, slug } = body;
     const bodyPart = await prisma.bodyPart.update({ where: { id }, data: { name, slug } });
+    cache.delByPrefix("taxonomy:");
     logger.info("Body part updated", { bodyPartId: id });
     res.status(200).json({ status: "success", data: { bodyPart } });
 });
@@ -261,6 +291,7 @@ exports.updateBodyPart = asyncErrorCatching(async (req, res, next) => {
 exports.deleteBodyPart = asyncErrorCatching(async (req, res, next) => {
     const id = parseInt(req.params.id, 10);
     await safeDeleteBodyPart(id, { reassignVersionsTo: req.body?.reassignVersionsTo });
+    cache.delByPrefix("taxonomy:");
     logger.info("Body part deleted", { bodyPartId: id });
     res.status(204).json({ status: "success", data: null });
 });
