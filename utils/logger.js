@@ -58,7 +58,26 @@ const logger = pino(
     {
         level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
         redact: {
-            paths: ['req.headers.authorization', 'token', 'accessToken', 'password', 'newPassword', 'passwordConfirm', 'emailToken'],
+            paths: [
+                'req.headers.authorization',
+                'req.headers.cookie',
+                'res.headers["set-cookie"]',
+                'token',
+                'accessToken',
+                'refreshToken',
+                'password',
+                'newPassword',
+                'passwordConfirm',
+                'emailToken',
+                'email',
+                '*.email',
+                'cookie',
+                'secret',
+                'clientSecret',
+                'otp',
+                'creditCard',
+                'encryptedValue',
+            ],
             censor: '[REDACTED]'
         }
     },

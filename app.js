@@ -93,7 +93,8 @@ if (process.env.NODE_ENV === 'development') {
 app.use(xss());
 // Attach a unique request ID to every request for logging and tracing
 app.use((req, res, next) => {
-    req.id = uuid.v4();
+    req.id = req.headers['x-request-id'] || uuid.v4();
+    res.setHeader('X-Request-ID', req.id);
     next();
 });
 

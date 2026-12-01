@@ -446,7 +446,7 @@ exports.createEmailToken = asyncErrorCatching(async (req, res, next) => {
             emailTemplate: buildOtpEmailHtml({ otp, expiresMinutes: otpMinutes }),
             message: `Your ModelLink verification code is ${otp}. It expires in ${otpMinutes} minutes.`,
         });
-        logger.info('Email token creation successful', { email: normalizedEmail });
+        logger.info('Email token creation successful');
         res.status(201).json({
             status: 'success',
             data: {
@@ -455,7 +455,7 @@ exports.createEmailToken = asyncErrorCatching(async (req, res, next) => {
             },
         });
     } catch (err) {
-        logger.error('Email token creation failed', { error: err.message, email: normalizedEmail });
+        logger.error('Email token creation failed', { error: err.message });
         return next(new createError(500, errorMessages.EMAIL_SEND_FAILED));
     }
 });

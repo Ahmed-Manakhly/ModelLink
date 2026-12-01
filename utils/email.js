@@ -18,13 +18,13 @@ const transporter = nodemailer.createTransport({
         pass: process.env.SMTP_PASSWORD
     },
     tls: {
-        rejectUnauthorized: false
+        rejectUnauthorized: true
     }
 });
 
 const sendEmail = async (options) => {
     if (shouldSkipEmailSend()) {
-        logger.info(`Email skipped (demo/no SMTP): to=${options.email} subject="${options.subject}"`);
+        logger.info('Email skipped (demo/no SMTP)', { subject: options.subject });
         return;
     }
 
@@ -42,9 +42,9 @@ const sendEmail = async (options) => {
         }
 
         await transporter.sendMail(mailOptions);
-        logger.info(`Email sent successfully to ${options.email}`);
+        logger.info('Email sent successfully');
     } catch (error) {
-        logger.error(`Error sending email to ${options.email}`, { error: error.message, stack: error.stack });
+        logger.error('Error sending email', { error: error.message, stack: error.stack });
         throw error;
     }
 };

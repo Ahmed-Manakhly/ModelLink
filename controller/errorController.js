@@ -99,7 +99,7 @@ module.exports = (err, req, res, next) => {
         error = handlePrismaError(err);
     }
     if (err instanceof require('@prisma/client').Prisma.PrismaClientValidationError) {
-        console.error("PRISMA VALIDATION ERROR:", err.message);
+        logger.error("PRISMA VALIDATION ERROR", { error: err.message });
         error = new CreateError(400, "Invalid data provided. Please check your input values.");
     }
     if (err instanceof require('@prisma/client').Prisma.PrismaClientInitializationError) {

@@ -107,7 +107,6 @@ exports.submitContact = asyncErrorCatching(async (req, res, next) => {
     // TODO: optional admin chat message for registered users (requires staff conversation routing).
 
     logger.info('Support contact form submitted', {
-        email,
         registeredUserId: registeredUser?.id || null,
         supportInbox,
     });
