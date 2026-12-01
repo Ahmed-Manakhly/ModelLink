@@ -6,7 +6,9 @@
   "scripts": {
     "start": "nodemon --ignore logs/ --ignore public/ --ignore uploads/ --ignore seeding_scripts/ --ignore 'seeding_scripts/**/*.json' server.js",
     "start:prod": "node server.js",
-    "test": "mocha --timeout 30000 'test/**/*.test.js'"
+    "test": "mocha --timeout 30000 'test/**/*.test.js'",
+    "test:unit": "mocha --timeout 30000 'test/filters.test.js'",
+    "test:postman": "newman run postman/ModelLink.postman_collection.json"
   },
   "keywords": [],
   "author": "",
