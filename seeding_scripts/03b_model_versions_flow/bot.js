@@ -16,7 +16,7 @@ const REFERENCE_PATH = path.join(__dirname, 'data_reference.json');
 const FLOW01_SESSION = path.join(__dirname, '..', '01_auth_profile_flow', 'session_state.json');
 
 const reference = JSON.parse(fs.readFileSync(REFERENCE_PATH, 'utf8'));
-const API_URL = process.env.API_URL || reference.env.API_URL || 'https://www.modellink.manakhly.tech/api';
+const API_URL = process.env.API_URL || reference.env.API_URL || 'http://127.0.0.1:8000/api';
 const THROTTLE = reference.env.THROTTLE_MS || 1000;
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));

@@ -21,7 +21,7 @@ const reference      = JSON.parse(fs.readFileSync(REFERENCE_PATH, 'utf8'));
 const API_URL        = process.env.API_URL || reference.env.API_URL;
 
 const ADMIN_EMAIL    = process.env.ADMIN_EMAIL    || 'admin@modelLink.com';
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'A@1234567891a';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 
 const SEED_DEV_EMAILS = new Set([
     'seed_dev_01@modellink.com',

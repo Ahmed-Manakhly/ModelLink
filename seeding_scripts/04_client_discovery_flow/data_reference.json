@@ -1,7 +1,7 @@
 {
   "_comment": "MASTER REFERENCE — Read-only flow. No data is consumed. Queries are replayed on each run.",
   "env": {
-    "API_URL": "https://www.modellink.manakhly.tech/api",
+    "API_URL": "http://127.0.0.1:8000/api",
     "THROTTLE_MS": 200
   },
   "client": {

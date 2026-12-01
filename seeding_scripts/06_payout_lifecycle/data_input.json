@@ -1,7 +1,7 @@
 {
   "_comment": "MASTER REFERENCE — DO NOT EDIT. Copy to data_input.json to start a new session.",
   "env": {
-    "API_URL": "https://www.modellink.manakhly.tech/api",
+    "API_URL": "http://127.0.0.1:8000/api",
     "THROTTLE_MS": 1000
   },
   "actors": {
@@ -25,7 +25,7 @@
   },
   "admin": {
     "email": "admin@modelLink.com",
-    "password": "A@1234567891a"
+    "password": "<USE_ADMIN_PASSWORD_FROM_YOUR_DOT_ENV>"
   },
   "payout": {
     "_note": "Each dev requests their full available balance. Amount is read from wallet at runtime.",

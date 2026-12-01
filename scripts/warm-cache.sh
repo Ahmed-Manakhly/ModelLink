@@ -29,11 +29,17 @@ fi
 
 # Strip http:// and https:// to get just the domain
 EXTRACTED_HOST=$(echo "$RAW_CLIENT_URL" | sed -e 's|^[^/]*//||' -e 's|/.*$||')
-SERVER_HOST="${1:-$EXTRACTED_HOST}"
+SERVER_HOST="$EXTRACTED_HOST"
 
 ADMIN_EMAIL=$(get_env_val "ADMIN_EMAIL" "admin@modellink.com")
 ADMIN_PASSWORD=$(get_env_val "ADMIN_PASSWORD" "")
-PORT=$(get_env_val "PORT" "8080")
+if [ -n "$1" ]; then
+    PORT="$1"
+elif [ "$NODE_ENV_VAL" = "production" ]; then
+    PORT="8080"
+else
+    PORT=$(get_env_val "PORT" "8080")
+fi
 
 # Hitting localhost:PORT allows bypassing VPN hairpin issues while injecting the Host header for Nginx
 BASE_URL="http://localhost:${PORT}/api"
