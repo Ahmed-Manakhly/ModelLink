@@ -8,6 +8,23 @@
 
 ---
 
+## 🏗️ Architecture & Metrics
+
+```mermaid
+flowchart LR
+    Client["React 18 SPA"] --> HostNginx["Host Nginx (TLS)"]
+    HostNginx --> ContainerNginx["Container Nginx"]
+    ContainerNginx -->|"/api/* & /socket.io/*"| API["Express.js + Socket.io"]
+    API -->|"Prisma ORM"| DB[("PostgreSQL 17")]
+```
+
+- **Live Demo:** [https://www.modellink.manakhly.tech/](https://www.modellink.manakhly.tech/)
+- **Database:** 25 Prisma models on PostgreSQL 17
+- **API Surface:** 120+ Postman-documented endpoints
+- **Testing:** 117+ automated unit & integration tests
+
+---
+
 ## 🚀 Quick Start & How to Use
 
 Looking to just run the app, seed the database, or run the tests?
