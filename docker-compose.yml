@@ -27,7 +27,7 @@ services:
       PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
       PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
-      - "5333:80"
+      - "127.0.0.1:5333:80"
     security_opt:
       - apparmor=modellink-restrict-pgadmin
     depends_on:
@@ -63,7 +63,7 @@ services:
     image: nginx:alpine
     container_name: modellink_nginx
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     security_opt:
       - apparmor=modellink-restrict-nginx
     depends_on:
@@ -73,7 +73,7 @@ services:
       backend:
         condition: service_started
     volumes:
-      - ./nginx.conf:/etc/nginx/conf.d/main.conf:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
       # Mount the same app-volume the backend uses so nginx can serve /public directly
       - app-volume:/var/www/html/public:ro
       # [DELETE] Webroot and certs volumes are no longer needed — SSL is on the Host Nginx.
@@ -104,8 +104,8 @@ services:
     networks:
       - db
       - modelink-network
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     restart: unless-stopped
   # [DELETE] certbot renewal service is no longer needed. Ubuntu systemd timer handles renewal automatically.
   # certbot:

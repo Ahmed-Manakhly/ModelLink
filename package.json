@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "nodemon --ignore logs/ --ignore public/ --ignore uploads/ --ignore seeding_scripts/ --ignore 'seeding_scripts/**/*.json' server.js",
+    "start:prod": "node server.js",
     "test": "mocha --timeout 30000 'test/**/*.test.js'"
   },
   "keywords": [],
