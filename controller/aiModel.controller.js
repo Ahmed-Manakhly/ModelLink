@@ -330,7 +330,9 @@ exports.getAllAiModels = asyncErrorCatching(async (req, res, next) => {
             if (decoded.role === 'ADMIN' || decoded.role === 'EMPLOYEE') {
                 isAdmin = true;
             }
-        } catch (e) {}
+        } catch (e) {
+            logger.debug('Optional admin JWT verification failed in getAllAiModels', { error: e.message, requestId: req.id });
+        }
     }
 
     const cacheKey = !isAdmin ? `models:list:${JSON.stringify(req.query)}` : null;
@@ -467,7 +469,9 @@ exports.getUserAiModels = asyncErrorCatching(async (req, res, next) => {
             if (decoded.role === 'ADMIN' || decoded.role === 'EMPLOYEE' || String(decoded.id) === String(req.params.id)) {
                 hasAccessToDrafts = true;
             }
-        } catch (e) {}
+        } catch (e) {
+            logger.debug('Optional admin JWT verification failed in getAllAiModels', { error: e.message, requestId: req.id });
+        }
     }
 
     const cacheKey = !hasAccessToDrafts ? `models:byUser:${req.params.id}:${JSON.stringify(req.query)}` : null;
@@ -549,7 +553,9 @@ exports.getAiModel = asyncErrorCatching(async (req, res, next) => {
     if (authToken && authToken !== 'null' && authToken !== 'undefined') {
         try {
             decodedUser = await util.promisify(jwt.verify)(authToken, process.env.ACCESS_SECRET_STR);
-        } catch (e) {}
+        } catch (e) {
+            logger.debug('Optional admin JWT verification failed in getAllAiModels', { error: e.message, requestId: req.id });
+        }
     }
 
     const isModelOwner = decodedUser?.id === existingAiModel.developerId;

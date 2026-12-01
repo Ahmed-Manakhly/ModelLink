@@ -105,6 +105,7 @@ io.on('connection', (socket) => {
     io.emit("get-users", activeUsers);
   });
   socket.on("msg_created", (data) => {
+    if (!socket.userId || !data?.forId) return;
     io.to(data.forId + '__room').emit("receive_msg", data.message)
   });
   socket.on("typing", (data) => {
@@ -122,6 +123,7 @@ io.on('connection', (socket) => {
     });
   });
   socket.on("refreshModel", (data) => {
+    if (!socket.userId || !data?.to) return;
     io.to(data.to + '__room').emit("modelRefresh", data)
   });
   socket.on("new_model", () => {

@@ -23,7 +23,7 @@ exports.uploadingFiles = (folder, fields = []) => asyncErrorCatching(async (req,
             }
             cb(null, publicDir);
         },
-        filename: (req, file, cb) => cb(null, path.join(folder, Date.now() + "_" + file.originalname))
+        filename: (req, file, cb) => cb(null, path.join(folder, Date.now() + "_" + path.basename(file.originalname)))
     });
     const upload = multer({
         storage,
@@ -39,7 +39,6 @@ exports.uploadingFiles = (folder, fields = []) => asyncErrorCatching(async (req,
                 'image/webp',
                 'image/tiff',
                 'image/bmp',
-                'image/svg+xml',
                 'application/pdf',
                 'application/msword',
                 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -60,7 +59,6 @@ exports.uploadingFiles = (folder, fields = []) => asyncErrorCatching(async (req,
                 'audio/mp3',
                 'audio/wav',
                 'audio/mpeg',
-                'application/x-shockwave-flash',
                 'application/octet-stream'
             ];
 

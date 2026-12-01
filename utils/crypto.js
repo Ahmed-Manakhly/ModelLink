@@ -60,7 +60,12 @@ function verifyPresignedUrl(orderId, assetId, expires, signature) {
     }
     const dataToSign = `${orderId}:${assetId}:${expires}`;
     const expectedSignature = crypto.createHmac('sha256', JWT_SECRET).update(dataToSign).digest('hex');
-    return signature === expectedSignature;
+    const sigBuf = Buffer.from(String(signature));
+    const expectedBuf = Buffer.from(expectedSignature);
+    if (sigBuf.length !== expectedBuf.length) {
+        return false;
+    }
+    return crypto.timingSafeEqual(sigBuf, expectedBuf);
 }
 
 module.exports = { encrypt, decrypt, generatePresignedUrl, verifyPresignedUrl };
