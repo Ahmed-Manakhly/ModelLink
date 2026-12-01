@@ -5,6 +5,7 @@ const { isComplexPassword, isPasswordExpired, isValidEmail } = require('../utils
 const { UserRole } = require('@prisma/client');
 const logger = require('../utils/logger');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
 const util = require('util');
 const sendEmail = require('../utils/email');
 const { buildOtpEmailHtml } = require('../utils/emailTemplates');
@@ -82,8 +83,6 @@ exports.protect = asyncErrorCatching(async (req, res, next) => {
 
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         token = req.headers.authorization.split(' ')[1];
-    } else if (req.query.token) {
-        token = req.query.token;
     }
 
     if (!token || token === 'null' || token === 'undefined') {
@@ -419,7 +418,7 @@ exports.createEmailToken = asyncErrorCatching(async (req, res, next) => {
         return next(new createError(429, errorMessages.OTP_ALREADY_SENT));
     }
 
-    const otp = `${Math.floor(1000 + Math.random() * 9000)}`;
+    const otp = `${crypto.randomInt(1000, 10000)}`;
     const hashedOtp = await bcrypt.hash(otp, 10);
     const expiration = new Date();
     const otpMinutes = getOtpExpirationMinutes();

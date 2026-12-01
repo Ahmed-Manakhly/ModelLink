@@ -524,7 +524,7 @@ exports.getAiModel = asyncErrorCatching(async (req, res, next) => {
     let decodedUser = null;
     const authToken = (req.headers.authorization && req.headers.authorization.startsWith('Bearer'))
         ? req.headers.authorization.split(' ')[1]
-        : (req.query.token || null);
+        : null;
 
     if (authToken && authToken !== 'null' && authToken !== 'undefined') {
         try {
