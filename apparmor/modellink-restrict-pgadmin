@@ -36,8 +36,15 @@ profile modellink-restrict-pgadmin flags=(attach_disconnected, mediate_deleted) 
     /usr/local/pgsql-*/pg_restore ix,
     /usr/local/pgsql-*/psql ix,
 
-    # Allow full filesystem access for database operations
-    /** rwmkl,
+    # Scoped filesystem access for pgAdmin data, runtime, and logs
+    /var/lib/pgadmin/** rwmkl,
+    /pgadmin4/** rwmkl,
+    /var/log/** rwmkl,
+    /tmp/** rwmkl,
+    /etc/** r,
+    /dev/null rw,
+    /dev/urandom r,
+    /dev/zero r,
 
     # Allow all capabilities except sys_admin
     capability,
@@ -55,13 +62,8 @@ profile modellink-restrict-pgadmin flags=(attach_disconnected, mediate_deleted) 
     @{PROC}/** rw,
     /sys/** r,
 
-    # Allow signals and ptrace for database management
+    # Allow signals for database management (ptrace, mount, umount removed for least-privilege)
     signal,
-    ptrace,
-
-    # Allow mount operations for database volumes
-    mount,
-    umount,
 
     # Explicitly allow PostgreSQL binaries
     /usr/lib/postgresql/17/bin/postgres rix,

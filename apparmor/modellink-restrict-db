@@ -18,8 +18,17 @@ profile modellink-restrict-db flags=(attach_disconnected, mediate_deleted) {
     /usr/local/lib/** rm,
     /lib64/** rm,
 
-    # Allow full filesystem access for database operations
-    /** rwmkl,
+    # Scoped filesystem access for PostgreSQL data, runtime, and logs
+    /var/lib/postgresql/** rwmkl,
+    /var/run/postgresql/** rwmkl,
+    /run/postgresql/** rwmkl,
+    /var/log/postgresql/** rwmkl,
+    /tmp/** rwmkl,
+    /etc/postgresql/** r,
+    /etc/ssl/** r,
+    /dev/null rw,
+    /dev/urandom r,
+    /dev/zero r,
     
     # Allow root directory operations (find, mmap)
     / rw,
@@ -61,13 +70,8 @@ profile modellink-restrict-db flags=(attach_disconnected, mediate_deleted) {
     @{PROC}/** rw,
     /sys/** r,
 
-    # Allow signals and ptrace for database management
+    # Allow signals for database management (ptrace, mount, umount removed for least-privilege)
     signal,
-    ptrace,
-
-    # Allow mount operations for database volumes
-    mount,
-    umount,
 
     # Explicitly allow PostgreSQL binaries
     /usr/lib/postgresql/17/bin/postgres rix,
