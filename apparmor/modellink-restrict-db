@@ -46,6 +46,7 @@ profile modellink-restrict-db flags=(attach_disconnected, mediate_deleted) {
     /usr/bin/perl ix,
     /usr/bin/perl* ix,
     /usr/bin/psql ix,
+    /usr/bin/pg_isready rix,
     /usr/lib/perl/** rm,
     /usr/share/perl/** rm,
     /usr/lib/x86_64-linux-gnu/perl/** rm,
