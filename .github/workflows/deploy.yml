@@ -20,6 +20,12 @@ jobs:
         run: |
           cp ~/modelink-backend/.env ./.env
 
+      - name: Pre-deploy verification
+        run: |
+          npm ci
+          npx prisma validate
+          npx mocha test/filters.test.js
+
       - name: Build and deploy containers
         run: |
           bash ./deploy.sh

@@ -71,8 +71,8 @@ MAX_WAIT=90
 WAITED=0
 until curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" | grep -q "200"; do
   if [ $WAITED -ge $MAX_WAIT ]; then
-    echo "⚠️  Backend did not respond in ${MAX_WAIT}s — skipping cache warm"
-    exit 0
+    echo "❌ Backend did not respond in ${MAX_WAIT}s — deployment failed"
+    exit 1
   fi
   sleep 2
   WAITED=$((WAITED + 2))
