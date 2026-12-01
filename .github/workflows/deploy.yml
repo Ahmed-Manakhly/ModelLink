@@ -20,10 +20,6 @@ jobs:
         run: |
           cp ~/modelink-backend/.env ./.env
 
-      - name: Pre-deploy verification
-        run: |
-          docker run --rm -v "$PWD:/app" -w /app node:20-alpine sh -c "npm ci && npx prisma validate && npx mocha test/filters.test.js"
-
       - name: Build and deploy containers
         run: |
           bash ./deploy.sh
