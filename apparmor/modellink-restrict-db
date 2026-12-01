@@ -29,6 +29,7 @@ profile modellink-restrict-db flags=(attach_disconnected, mediate_deleted) {
     /dev/null rw,
     /dev/urandom r,
     /dev/zero r,
+    /dev/shm/** rwmkl,
     
     # Allow root directory operations (find, mmap)
     / rw,

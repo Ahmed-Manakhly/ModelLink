@@ -22,9 +22,7 @@ jobs:
 
       - name: Pre-deploy verification
         run: |
-          npm ci
-          npx prisma validate
-          npx mocha test/filters.test.js
+          docker run --rm -v "$PWD:/app" -w /app node:20-alpine sh -c "npm ci && npx prisma validate && npx mocha test/filters.test.js"
 
       - name: Build and deploy containers
         run: |
