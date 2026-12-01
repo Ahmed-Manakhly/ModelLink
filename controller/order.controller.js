@@ -898,30 +898,8 @@ exports.downloadAsset = asyncErrorCatching(async (req, res, next) => {
 
     logger.info('Asset downloaded successfully via presigned link', { orderId, assetId, assetType: asset.type });
 
-    // 3. If external URL or download link, redirect
-    if (asset.type === 'DOWNLOAD_LINK' || asset.type === 'API_ENDPOINT') {
-        // Check if file is stored locally in public folder
-        const path = require('path');
-        const fs = require('fs');
-        const publicDir = process.env.PUBLIC_DIR;
-
-        if (publicDir) {
-            const localFilePath = path.join(publicDir, decryptedValue);
-            if (fs.existsSync(localFilePath) && fs.lstatSync(localFilePath).isFile()) {
-                return res.download(localFilePath);
-            }
-        }
-
-        // Otherwise redirect to external link/URL
-        return res.redirect(decryptedValue);
-    }
-
-    // Default response if type is something else (e.g. docker image tag name)
-    res.status(200).json({
-        status: "success",
-        type: asset.type,
-        value: decryptedValue
-    });
+    const { sendAssetDownloadResponse } = require('../utils/assetDownload');
+    return sendAssetDownloadResponse(res, next, asset, decryptedValue);
 });
 
 exports.cancelOrder = asyncErrorCatching(async (req, res, next) => {

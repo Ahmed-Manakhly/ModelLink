@@ -588,6 +588,7 @@ exports.downloadAsset = asyncErrorCatching(async (req, res, next) => {
             where: {
                 clientId: req.user.id,
                 aiModelId,
+                versionId: asset.versionId,
                 status: { in: ["PAID", "DELIVERED"] }
             }
         });
@@ -607,24 +608,6 @@ exports.downloadAsset = asyncErrorCatching(async (req, res, next) => {
 
     logger.info("Asset secure download request succeeded", { userId: req.user.id, assetId });
 
-    // If external URL, redirect. Else return JSON value.
-    if (asset.type === 'DOWNLOAD_LINK' || asset.type === 'API_ENDPOINT') {
-        const path = require('path');
-        const fs = require('fs');
-        const publicDir = process.env.PUBLIC_DIR;
-
-        if (publicDir) {
-            const localFilePath = path.join(publicDir, decryptedValue);
-            if (fs.existsSync(localFilePath) && fs.lstatSync(localFilePath).isFile()) {
-                return res.download(localFilePath);
-            }
-        }
-        return res.redirect(decryptedValue);
-    }
-
-    res.status(200).json({
-        status: "success",
-        type: asset.type,
-        value: decryptedValue
-    });
+    const { sendAssetDownloadResponse } = require("../utils/assetDownload");
+    return sendAssetDownloadResponse(res, next, asset, decryptedValue);
 });

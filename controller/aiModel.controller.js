@@ -449,7 +449,7 @@ exports.getUserAiModels = asyncErrorCatching(async (req, res, next) => {
     if (token && token !== 'null' && token !== 'undefined') {
         try {
             const decoded = await util.promisify(jwt.verify)(token, process.env.ACCESS_SECRET_STR);
-            if (decoded.role === 'ADMIN' || decoded.role === 'EMPLOYEE' || decoded.id === req.params.id) {
+            if (decoded.role === 'ADMIN' || decoded.role === 'EMPLOYEE' || String(decoded.id) === String(req.params.id)) {
                 hasAccessToDrafts = true;
             }
         } catch (e) {}
@@ -457,11 +457,8 @@ exports.getUserAiModels = asyncErrorCatching(async (req, res, next) => {
 
     const filterQuery = normalizeModelFilterQuery(req.query);
     filterQuery.developerId = req.params.id;
-    if (!hasAccessToDrafts && !req.query.status) {
-        // If not authorized, force default to published
-        filterQuery.status = 'PUBLISHED';
-    } else if (!hasAccessToDrafts && req.query.status && req.query.status !== 'PUBLISHED') {
-        // If not authorized but asked for drafts, reject or overwrite
+    if (!hasAccessToDrafts) {
+        // If not authorized, always force status to PUBLISHED
         filterQuery.status = 'PUBLISHED';
     }
 
