@@ -20,11 +20,18 @@ profile modellink-restrict-db flags=(attach_disconnected, mediate_deleted) {
 
     # Scoped filesystem access for PostgreSQL data, runtime, and logs
     /var/lib/postgresql/** rwmkl,
+    /var/run/postgresql/ rwmkl,
     /var/run/postgresql/** rwmkl,
+    /run/postgresql/ rwmkl,
+    /run/postgresql/** rwmkl,
     /run/postgresql/** rwmkl,
     /var/log/postgresql/** rwmkl,
     /tmp/** rwmkl,
     /etc/postgresql/** r,
+    /usr/share/postgresql/ r,
+    /usr/share/postgresql/** r,
+    /usr/lib/postgresql/ r,
+    /usr/lib/postgresql/** rix,
     /etc/ssl/** r,
     /dev/null rw,
     /dev/urandom r,
