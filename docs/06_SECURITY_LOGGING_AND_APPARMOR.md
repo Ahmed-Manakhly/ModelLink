@@ -34,3 +34,15 @@ The platform provides 3 custom AppArmor security profiles to enforce kernel-leve
 - **Implementation**: [`utils/logger.js`](../utils/logger.js).
 - Utilizes `pino` for low-overhead asynchronous logging and `pino-roll` for worker-thread daily log file rotation in `/logs/`.
 - Prevents disk space exhaustion on VPS deployments while providing structured JSON logs containing timestamp, log level, event name, user custom ID, and stack trace.
+
+---
+
+## 6.4 In-Memory Caching (`node-cache`) & Write Invalidation
+
+- **Implementation**: [`utils/cache.js`](../utils/cache.js) wraps `node-cache` with a default `stdTTL: 120` (2 minutes).
+- **Cached Public Endpoints**:
+  - `/api/taxonomy/*` (category and subcategory trees)
+  - `/api/aiModel/filters` (dynamic catalog filter metadata)
+  - `/api/aiModel` (public model catalog listings)
+  - `byUser/:id` (user-scoped model listings)
+- **Write Invalidation**: Mutating endpoints (create, update, delete) invoke `delByPrefix(...)` to purge affected cache keys immediately, preventing stale reads after writes.

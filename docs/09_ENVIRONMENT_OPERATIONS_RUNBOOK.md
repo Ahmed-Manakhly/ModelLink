@@ -266,3 +266,16 @@ The project maintains a Postman collection covering all backend API endpoints.
 3. Execute `1. Auth -> Login` to populate the `jwt_token` variable.
 
 4. Execute subsequent requests; collection-level headers automatically attach `Authorization: Bearer {{jwt_token}}`.
+
+---
+
+## 9.9 24/7 Container Health Monitoring (`monitor-health.sh`)
+
+The platform includes a standalone container health and resource monitoring script at [`scripts/monitor-health.sh`](../scripts/monitor-health.sh) that dispatches real-time alerts via the Telegram Bot API.
+
+- **Alert Configuration**: Reads `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` from `~/.modellink_alert.env`.
+- **Dry-Run Testing Flags**: Supports `--test-warning`, `--test-critical`, and `--test-recovery` to verify alert delivery and formatting without waiting for live threshold breaches.
+- **Automated Scheduling**: Run every 5 minutes via `crontab`:
+  ```cron
+  */5 * * * * /path/to/modelLink_server/scripts/monitor-health.sh
+  ```

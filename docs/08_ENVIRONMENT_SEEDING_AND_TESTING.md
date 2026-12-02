@@ -42,6 +42,12 @@ The repository includes **16 integration test files** in [`test/`](../test):
 ```bash
 # Execute integration test battery
 npm test
+
+# Execute unit tests (filter normalization utilities)
+npm run test:unit    # runs test/filters.test.js
+
+# Execute Postman collection via Newman
+npm run test:postman # runs newman run postman/ModelLink.postman_collection.json
 ```
 
 ### Test Battery Breakdown
